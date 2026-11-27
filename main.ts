@@ -20,7 +20,7 @@
 // somebody who stayed; and the voice is its own, no stock gratitude phrase
 // anywhere in it.
 
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
@@ -45,3 +45,8 @@ const target = join(OUTPUT_DIR, "entry.txt");
 const tmp = `${target}.tmp`;
 writeFileSync(tmp, ENTRY, "utf8");
 renameSync(tmp, target);
+// Verify what landed is exactly what was meant: read it back and compare
+// bytes, so a silent disk or encoding fault can never ship a wrong entry.
+if (readFileSync(target, "utf8") !== ENTRY) {
+  throw new Error("entry.txt on disk does not match the entry text");
+}
